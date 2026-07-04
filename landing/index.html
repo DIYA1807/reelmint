@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReelMint — Fresh AI Scripts. Every Time.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.3.23/dist/lenis.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.3.23/dist/lenis.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --mint: #3DFFA0;
+      --mint-dim: rgba(61,255,160,0.15);
+      --purple: #7C3AED;
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --text: #f0f0f0;
+      --muted: rgba(240,240,240,0.45);
+      --rose: #a0a0a0;
+    }
+    html { scroll-behavior: auto; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; overflow-x: hidden; }
+
+    /* ── PROGRESS BAR ── */
+    #progress-bar {
+      position: fixed; top: 0; right: 0; width: 2px;
+      height: 0vh; background: var(--mint);
+      z-index: 200; transition: height 0.1s linear;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 24px 40px; z-index: 100;
+    }
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 13px; font-weight: 400;
+      letter-spacing: 6px; text-transform: uppercase;
+      color: var(--text);
+    }
+    .nav-cta {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 11px; font-weight: 400;
+      letter-spacing: 5px; text-transform: uppercase;
+      color: var(--text); text-decoration: none;
+      border: 1px solid rgba(61,255,160,0.3);
+      padding: 8px 20px; border-radius: 2px;
+      transition: all 0.3s;
+    }
+    .nav-cta:hover { background: var(--mint-dim); border-color: var(--mint); color: var(--mint); }
+
+    /* ── HERO SCROLL ── */
+    .hero-scroll-track { height: 550vh; position: relative; }
+    .hero-sticky {
+      position: sticky; top: 0; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #source-video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .hero-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.3); }
+    .hero-text {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; text-align: center;
+      pointer-events: none;
+    }
+    .ht { position: absolute; opacity: 0; transition: opacity 0.6s ease; text-align: center; }
+    #ht1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(60px,10vw,96px); font-weight: 300; color: var(--text); letter-spacing: 0.1em; }
+    #ht2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(20px,3vw,28px); font-style: italic; font-weight: 300; color: var(--text); }
+    #ht3 { font-family: 'Cormorant Garamond', serif; font-size: clamp(40px,7vw,72px); font-weight: 300; color: var(--text); letter-spacing: 0.15em; }
+    #ht4 { font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 400; letter-spacing: 4px; text-transform: uppercase; color: var(--text); top: 10%; left: 8%; }
+
+    /* ── FEATURES STICKY ── */
+    .features-section { display: flex; }
+    .feat-left {
+      width: 50%; position: sticky; top: 0; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .feat-left img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: opacity 0.5s ease;
+    }
+    .feat-right { width: 50%; }
+    .feat-panel {
+      height: 100vh; display: flex; flex-direction: column;
+      justify-content: center; padding: 0 60px;
+    }
+    .feat-eyebrow {
+      font-family: 'Inter', sans-serif; font-size: 10px;
+      font-weight: 500; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--mint);
+      margin-bottom: 20px;
+    }
+    .feat-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px,5vw,56px); font-weight: 300;
+      line-height: 1.1; margin-bottom: 24px; color: var(--text);
+    }
+    .feat-desc { font-size: 15px; line-height: 1.8; color: var(--rose); max-width: 380px; }
+
+    /* ── STACKING CARDS ── */
+    .cards-section { padding: 120px 0 200px; background: var(--bg); }
+    .cards-title {
+      text-align: center; margin-bottom: 80px;
+      font-family: 'Inter', sans-serif; font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+    }
+    .card-stack {
+      position: relative; max-width: 800px;
+      margin: 0 auto; width: 70%;
+    }
+    .reel-card {
+      position: sticky; height: 70vh; border-radius: 4px;
+      overflow: hidden; border: 1px solid rgba(61,255,160,0.15);
+      margin-bottom: 40px;
+    }
+    .reel-card:nth-child(1) { top: 10vh; }
+    .reel-card:nth-child(2) { top: 15vh; }
+    .reel-card:nth-child(3) { top: 20vh; }
+    .reel-card video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%; object-fit: cover;
+      transform: scale(1.08); transition: transform 4s ease;
+    }
+    .reel-card:hover video { transform: scale(1.0); }
+    .card-vignette {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,0.7) 100%);
+    }
+    .card-content {
+      position: absolute; inset: 0; z-index: 5;
+      display: flex; flex-direction: column;
+      justify-content: flex-end; padding: 40px;
+    }
+    .card-num {
+      font-family: 'Inter', sans-serif; font-size: 10px;
+      letter-spacing: 0.1em; color: var(--mint); margin-bottom: 8px;
+    }
+    .card-word {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(60px,9vw,100px); font-weight: 300;
+      line-height: 0.9; color: var(--text); margin-bottom: 16px;
+    }
+    .card-line {
+      width: 40px; height: 1px; background: var(--mint); margin-bottom: 16px;
+    }
+    .card-desc { font-size: 13px; color: var(--rose); line-height: 1.7; max-width: 320px; }
+
+    /* ── PARALLAX STATEMENT ── */
+    .parallax-section {
+      height: 100vh; position: relative;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .parallax-bg {
+      position: absolute; inset: -20%;
+      background: url('image-3-soundwave.png') center/cover no-repeat;
+      will-change: transform;
+    }
+    .parallax-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.75); }
+    .parallax-content { position: relative; z-index: 2; text-align: center; }
+    .parallax-content h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(48px,8vw,80px); font-style: italic;
+      font-weight: 300; line-height: 1.15; color: var(--text);
+      margin-bottom: 24px;
+    }
+    .parallax-content p {
+      font-family: 'Inter', sans-serif; font-size: 10px;
+      letter-spacing: 5px; text-transform: uppercase; color: var(--muted);
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { padding: 140px 40px; max-width: 1100px; margin: 0 auto; }
+    .how-eyebrow {
+      font-family: 'Inter', sans-serif; font-size: 10px;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--mint); margin-bottom: 60px; text-align: center;
+    }
+    .how-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 60px; }
+    
+    .how-item-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 80px; font-weight: 300; color: rgba(61,255,160,0.08);
+      line-height: 1; margin-bottom: -20px;
+    }
+    .how-item-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 300; color: var(--text);
+      margin-bottom: 16px;
+    }
+    .how-item-desc { font-size: 14px; color: var(--rose); line-height: 1.8; }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding: 140px 40px; text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    .cta-section h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(40px,7vw,72px); font-weight: 300;
+      line-height: 1.1; margin-bottom: 40px; color: var(--text);
+    }
+    .cta-btn {
+      display: inline-block;
+      font-family: 'Inter', sans-serif; font-size: 11px;
+      font-weight: 500; letter-spacing: 4px; text-transform: uppercase;
+      color: var(--bg); background: var(--mint);
+      padding: 16px 48px; text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .cta-btn:hover { opacity: 0.85; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 40px; text-align: center;
+      border-top: 1px solid rgba(255,255,255,0.05);
+    }
+    footer p {
+      font-family: 'Inter', sans-serif; font-size: 11px;
+      color: rgba(255,255,255,0.2); letter-spacing: 2px;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 20px; }
+      .features-section { flex-direction: column; }
+      .feat-left { width: 100%; height: 50vh; position: relative; }
+      .feat-right { width: 100%; }
+      .feat-panel { padding: 40px 24px; }
+      .how-grid { grid-template-columns: 1fr; gap: 40px; }
+      .card-stack { width: 90%; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-bar"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌿 ReelMint</div>
+  <a href="http://localhost:3000" class="nav-cta">Open App</a>
+</nav>
+
+<!-- HERO VIDEO SCRUB -->
+<div class="hero-scroll-track">
+  <div class="hero-sticky">
+    <video id="source-video" muted playsinline preload="auto">
+      <source src="video-1-logo.mp4" type="video/mp4">
+    </video>
+    <div class="hero-overlay"></div>
+    <div class="hero-text">
+      <div class="ht" id="ht1">REELMINT</div>
+      <div class="ht" id="ht2">Scripts that hit different.</div>
+      <div class="ht" id="ht3">SCRIPT · VOICE · PUBLISH</div>
+      <div class="ht" id="ht4">Fresh AI scripts. Every reel.</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES STICKY -->
+<div class="features-section">
+  <div class="feat-left">
+    <img id="feat-img" src="image-2-script-text.png" alt="Feature">
+  </div>
+  <div class="feat-right">
+    <div class="feat-panel" data-img="image-2-script-text.png">
+      <div class="feat-eyebrow">01 — Script</div>
+      <h2 class="feat-title">Your script,<br>minted fresh.</h2>
+      <p class="feat-desc">Drop a topic. Choose your niche — skincare, tech, or general. ReelMint generates a hook, key points, CTA, and full script in seconds using Groq LLaMA AI.</p>
+    </div>
+    <div class="feat-panel" data-img="image-3-soundwave.png">
+      <div class="feat-eyebrow">02 — Voice</div>
+      <h2 class="feat-title">Studio voice,<br>one click.</h2>
+      <p class="feat-desc">ElevenLabs integration turns your script into a natural, studio-quality voiceover. No recording. No editing. Just a voice that sounds human.</p>
+    </div>
+    <div class="feat-panel" data-img="image-5-hands.png">
+      <div class="feat-eyebrow">03 — Publish</div>
+      <h2 class="feat-title">Post faster.<br>Go viral.</h2>
+      <p class="feat-desc">Image prompts, hashtags, and scene descriptions — everything you need to complete your Reel and post it. From idea to ready-to-post in under a minute.</p>
+    </div>
+  </div>
+</div>
+
+<!-- STACKING CARDS -->
+<div class="cards-section">
+  <div class="cards-title">The ReelMint Process</div>
+  <div class="card-stack">
+
+    <div class="reel-card">
+      <video autoplay muted loop playsinline>
+        <source src="video-1-logo.mp4" type="video/mp4">
+      </video>
+      <div class="card-vignette"></div>
+      <div class="card-content">
+        <div class="card-num">01</div>
+        <div class="card-word">Script</div>
+        <div class="card-line"></div>
+        <div class="card-desc">AI generates your hook, body, and CTA — tuned to your niche and audience in seconds.</div>
+      </div>
+    </div>
+
+    <div class="reel-card">
+      <video autoplay muted loop playsinline>
+        <source src="video-2-voice.mp4" type="video/mp4">
+      </video>
+      <div class="card-vignette"></div>
+      <div class="card-content">
+        <div class="card-num">02</div>
+        <div class="card-word">Voice</div>
+        <div class="card-line"></div>
+        <div class="card-desc">ElevenLabs turns your script into a natural studio voiceover with one click.</div>
+      </div>
+    </div>
+
+    <div class="reel-card">
+      <video autoplay muted loop playsinline>
+        <source src="video-3-publish.mp4" type="video/mp4">
+      </video>
+      <div class="card-vignette"></div>
+      <div class="card-content">
+        <div class="card-num">03</div>
+        <div class="card-word">Publish</div>
+        <div class="card-line"></div>
+        <div class="card-desc">Scene prompts, hashtags, image ideas — everything ready to complete and post your Reel.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PARALLAX STATEMENT -->
+<div class="parallax-section">
+  <div class="parallax-bg" id="parallax-bg"></div>
+  <div class="parallax-overlay"></div>
+  <div class="parallax-content">
+    <h2>Create what<br>the algorithm loves.</h2>
+    <p>ReelMint — Since the first script</p>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div class="how-section">
+  <div class="how-eyebrow">How it works</div>
+  <div class="how-grid">
+    <div class="how-item">
+      <div class="how-item-num">01</div>
+      <div class="how-item-title">Drop your topic</div>
+      <div class="how-item-desc">Type any idea — a skincare ingredient, an AI tool, a trending topic. Pick your niche and style.</div>
+    </div>
+    <div class="how-item">
+      <div class="how-item-num">02</div>
+      <div class="how-item-title">AI mints your script</div>
+      <div class="how-item-desc">Groq LLaMA generates hook, key points, CTA, full script, scene prompts, and hashtags — in 3 seconds.</div>
+    </div>
+    <div class="how-item">
+      <div class="how-item-num">03</div>
+      <div class="how-item-title">Add voice & post</div>
+      <div class="how-item-desc">One click ElevenLabs voiceover. Use scene prompts for visuals. Post your Reel. Done.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-section">
+  <h2>Ready to mint<br>your first reel?</h2>
+  <a href="http://localhost:3000" class="cta-btn">Start Minting →</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <p>🌿 REELMINT · BUILT WITH GROQ + ELEVENLABS · © 2026</p>
+</footer>
+
+<script>
+  // ── LENIS ──
+  const lenis = new Lenis({ lerp: 0.075, smoothWheel: true });
+  lenis.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+  gsap.ticker.lagSmoothing(0);
+
+  // ── PROGRESS BAR ──
+  const bar = document.getElementById("progress-bar");
+  window.addEventListener("scroll", () => {
+    const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+    bar.style.height = (pct * 100) + "vh";
+  });
+
+  // ── VIDEO SCRUB ──
+  (() => {
+    const track = document.querySelector(".hero-scroll-track");
+    const video = document.getElementById("source-video");
+    if (!track || !video) return;
+    let ticking = false, duration = 0, initialized = false;
+    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+    function updatePhases(progress) {
+      const ht1 = document.getElementById("ht1");
+      const ht2 = document.getElementById("ht2");
+      const ht3 = document.getElementById("ht3");
+      const ht4 = document.getElementById("ht4");
+      ht1.style.opacity = (progress >= 0.15 && progress <= 0.28) ? 1 : 0;
+      ht2.style.opacity = (progress >= 0.35 && progress <= 0.48) ? 1 : 0;
+      ht3.style.opacity = (progress >= 0.55 && progress <= 0.70) ? 1 : 0;
+      ht4.style.opacity = (progress >= 0.72 && progress <= 0.85) ? 1 : 0;
+    }
+
+    function update() {
+      if (!initialized || !duration || !Number.isFinite(duration)) return;
+      const total = track.offsetHeight - window.innerHeight;
+      const rect = track.getBoundingClientRect();
+      const passed = clamp(-rect.top, 0, total);
+      const progress = total > 0 ? passed / total : 0;
+      if (video.readyState >= 2)
+        video.currentTime = clamp(progress * duration, 0, duration);
+      updatePhases(progress);
+    }
+
+    function requestTick() {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => { update(); ticking = false; });
+    }
+
+    function initScrub() {
+      duration = video.duration;
+      if (!duration || !Number.isFinite(duration)) return;
+      video.pause(); video.currentTime = 0; initialized = true;
+      window.addEventListener("scroll", requestTick, { passive: true });
+      window.addEventListener("resize", requestTick);
+      if (typeof lenis !== "undefined") lenis.on("scroll", requestTick);
+      requestTick();
+    }
+
+    if (video.readyState >= 2) initScrub();
+    else {
+      video.addEventListener("loadedmetadata", initScrub, { once: true });
+      video.addEventListener("loadeddata", initScrub, { once: true });
+      video.load();
+    }
+  })();
+
+
+  // ── FEATURE IMAGE SWAP ──
+const featImg = document.getElementById("feat-img");
+const panels = document.querySelectorAll(".feat-panel");
+
+const swapObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const img = entry.target.dataset.img;
+      if (img && featImg.src !== img) {
+        featImg.style.opacity = 0;
+        setTimeout(() => {
+          featImg.src = img;
+          featImg.style.opacity = 1;
+        }, 300);
+      }
+    }
+  });
+}, { 
+  threshold: 0.6,
+  rootMargin: "-20% 0px -20% 0px"
+});
+
+panels.forEach(p => swapObserver.observe(p));
+
+ 
+
+  // ── PARALLAX ──
+  gsap.to("#parallax-bg", {
+    yPercent: 30,
+    ease: "none",
+    scrollTrigger: {
+      trigger: ".parallax-section",
+      start: "top bottom",
+      end: "bottom top",
+      scrub: true
+    }
+  });
+
+  // ── SCROLL ANIMATIONS ──
+  gsap.utils.toArray(".how-item").forEach((item, i) => {
+    gsap.from(item, {
+      y: 40, opacity: 0, duration: 0.8, delay: i * 0.15,
+      scrollTrigger: { trigger: item, start: "top 85%", toggleActions: "play none none reverse" }
+    });
+  });
+
+  gsap.from(".cta-section h2", {
+    y: 30, opacity: 0, duration: 1,
+    scrollTrigger: { trigger: ".cta-section", start: "top 80%" }
+  });
+
+  ScrollTrigger.refresh();
+</script>
+</body>
+</html>
